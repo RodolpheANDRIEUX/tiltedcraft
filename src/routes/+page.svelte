@@ -33,7 +33,6 @@
 		},
 	];
 
-	const MAC_URL = 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/macOS/TILTEDCRAFT.-.MacDeMerde.zip';
 
 	const mapVersions = [
 		{ label: 'Sans map',  size: null,       img: '/images/map/none.png', desc: 'Le jeu n\'affichera que là où vous explorez. Fortement déconseillé.',    url: null,                                          warn: false },
@@ -57,27 +56,19 @@
 		{
 			num: '02',
 			title: 'Importer le modpack',
-			body: 'Clique sur Add Instance → Import → colle l\'URL de ta config. 6 versions disponibles (dont une dédiée macOS) :',
+			body: 'Clique sur Add Instance → Import → colle l\'URL de ta config. 5 versions disponibles. Le premier lancement télécharge le modpack (~500 Mo), ensuite il se met à jour tout seul.',
 			configs: [
-				{ label: 'Grille-Pain',    href: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/GrillePain/TILTEDCRAFT.-.GrillePain.zip' },
-				{ label: 'Lower Mid',      href: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/LowerMid/TILTEDCRAFT.-.LowerMidRange.zip' },
-				{ label: 'Mid-range',      href: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/Mid/TILTEDCRAFT.-.MidRange.zip' },
-				{ label: 'High End ✦',     href: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/HighEnd/TILTEDCRAFT.-.HighEnd.zip' },
-				{ label: 'Master Race',    href: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/MasterRace/TILTEDCRAFT.-.MasterRace.zip' },
-				{ label: '🍎 macOS',       href: MAC_URL },
+				{ label: 'Grille-Pain',    href: 'https://tiltedcraft.fr/pack/TiltedCraft2-grille-pain.zip' },
+				{ label: 'Lower Mid',      href: 'https://tiltedcraft.fr/pack/TiltedCraft2-lower-mid.zip' },
+				{ label: 'Mid-range',      href: 'https://tiltedcraft.fr/pack/TiltedCraft2-mid-range.zip' },
+				{ label: 'High End ✦',     href: 'https://tiltedcraft.fr/pack/TiltedCraft2-high-end.zip' },
+				{ label: 'Master Race',    href: 'https://tiltedcraft.fr/pack/TiltedCraft2-master-race.zip' },
 			],
 		},
 		{
 			num: '03',
-			title: 'Télécharger la map',
-			body: 'La map est pré-générée. Choisis la version adaptée à ton espace disque.',
-			mapVersions,
-			path: 'PrismLauncher\\instances\\TILTEDCRAFT-[config]\\minecraft\\.voxy\\saves\\UNKNOWN',
-		},
-		{
-			num: '04',
 			title: 'Se connecter',
-			body: 'Ajoute ton pseudo dans #whitelist✅ sur Discord, lance l\'instance. TILTEDCRAFT apparaît automatiquement dans Multijoueur.',
+			body: 'Ajoute ton pseudo dans #whitelist✅ sur Discord, lance l\'instance. TiltedCraft 2 apparaît automatiquement dans Multijoueur. La map lointaine arrive toute seule depuis le serveur.',
 		},
 	];
 
@@ -301,16 +292,16 @@
 <section class="configs-section">
 	<div class="container">
 		<p class="eyebrow text-center reveal">Accessible à tous</p>
-		<h2 class="section-title text-center reveal">6 configs, zéro excuse</h2>
+		<h2 class="section-title text-center reveal">5 configs, zéro excuse</h2>
 
 		<!-- 5 configs Windows -->
 		<div class="configs-grid">
 			{#each [
-				{ cls: 'config-toast', rank: 'GRILLE-PAIN', icon: '🍞', title: 'Grille-Pain', desc: 'Tourne sur un vieux laptop qui ne supportait même pas le vanilla. Vraiment.', tags: ['Ultra léger', 'Vieux PC ✓'], url: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/GrillePain/TILTEDCRAFT.-.GrillePain.zip', img: '/images/config/grillepain.png' },
-				{ cls: 'config-lower', rank: 'LOWER MID',   icon: '🖥️', title: 'Lower Mid',   desc: "Un PC d'il y a quelques années ? Cette config est faite pour toi.",          tags: ['Léger', 'Stable'],         url: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/LowerMid/TILTEDCRAFT.-.LowerMidRange.zip',  img: '/images/config/low.png' },
-				{ cls: 'config-mid',   rank: 'MID-RANGE',   icon: '⚡', title: 'Mid-range',   desc: 'Performances équilibrées, shaders optimisés. Jouer bien sans sacrifier trop le visuel.', tags: ['Équilibré', 'Shaders opt.'], url: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/Mid/TILTEDCRAFT.-.MidRange.zip', img: '/images/config/mid.png' },
-				{ cls: 'config-high',  rank: 'HIGH END',    icon: '💎', title: 'High End',    desc: 'Quasi-max sans concession. Pour les machines gaming.',             tags: ['Good fps', 'Good Shaders'], url: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/HighEnd/TILTEDCRAFT.-.HighEnd.zip',     recommended: true, img: '/images/config/high.png' },
-				{ cls: 'config-master',rank: 'MASTER RACE', icon: '🚀', title: 'Master Race', desc: "3 fps · Shaders full · Render distance maximale. Si t'as pas une 5090 tu peux appeler les pompiers.", tags: ['3 fps', 'Full shaders'], url: 'https://github.com/RodolpheANDRIEUX/tiltedcraft/releases/download/MasterRace/TILTEDCRAFT.-.MasterRace.zip', img: '/images/config/master.png' },
+				{ cls: 'config-toast', rank: 'GRILLE-PAIN', icon: '🍞', title: 'Grille-Pain', desc: 'Tourne sur un vieux laptop qui ne supportait même pas le vanilla. Vraiment.', tags: ['Ultra léger', 'Vieux PC ✓'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-grille-pain.zip', img: '/images/config/grillepain.png' },
+				{ cls: 'config-lower', rank: 'LOWER MID',   icon: '🖥️', title: 'Lower Mid',   desc: "Un PC d'il y a quelques années ? Cette config est faite pour toi.",          tags: ['Léger', 'Stable'],         url: 'https://tiltedcraft.fr/pack/TiltedCraft2-lower-mid.zip',  img: '/images/config/low.png' },
+				{ cls: 'config-mid',   rank: 'MID-RANGE',   icon: '⚡', title: 'Mid-range',   desc: 'Performances équilibrées, shaders optimisés. Jouer bien sans sacrifier trop le visuel.', tags: ['Équilibré', 'Shaders opt.'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-mid-range.zip', img: '/images/config/mid.png' },
+				{ cls: 'config-high',  rank: 'HIGH END',    icon: '💎', title: 'High End',    desc: 'Quasi-max sans concession. Pour les machines gaming.',             tags: ['Good fps', 'Good Shaders'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-high-end.zip',     recommended: true, img: '/images/config/high.png' },
+				{ cls: 'config-master',rank: 'MASTER RACE', icon: '🚀', title: 'Master Race', desc: "3 fps · Shaders full · Render distance maximale. Si t'as pas une 5090 tu peux appeler les pompiers.", tags: ['3 fps', 'Full shaders'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-master-race.zip', img: '/images/config/master.png' },
 			] as c, i}
 				<div
 					class="config-card {c.cls} reveal"
@@ -361,36 +352,6 @@
 			{/if}
 		</div>
 
-		<!-- Config macOS — à part -->
-		<div class="mac-config-wrap reveal">
-			<div class="mac-config-eyebrow">
-				<span class="mac-os-badge">🍎 macOS</span>
-				Aussi disponible — compatible Apple Silicon &amp; Intel
-			</div>
-			<div
-				class="config-card config-mac"
-				role="button"
-				tabindex="0"
-				aria-label="Copier le lien macOS"
-				on:click={() => copyConfig(MAC_URL)}
-				on:keydown={e => e.key === 'Enter' && copyConfig(MAC_URL)}
-				on:mouseenter={() => hoveredConfig = { icon: '🍎', title: 'macOS', img: '/images/config/mac.png' }}
-				on:mouseleave={() => hoveredConfig = null}
-			>
-				<div class="config-rank">macOS</div>
-				<div class="config-icon-big">🍎</div>
-				<h3>macOS</h3>
-				<p>La seule config compatible Apple Silicon et Intel Mac. Shaders adaptés, performances optimisées pour le matériel Apple. Les autres configs ne fonctionnent pas sur Mac.</p>
-				<div class="config-tags"><span>Apple Silicon</span><span>Intel Mac</span><span>Shaders</span></div>
-				{#if copiedUrl === MAC_URL}
-				<div class="card-copied-overlay">
-					<span class="card-copied-check">✓</span>
-					<p class="card-copied-main">Lien copié</p>
-					<p class="card-copied-hint">À coller dans Add Instance → Import</p>
-				</div>
-				{/if}
-			</div>
-		</div>
 	</div>
 </section>
 
@@ -433,7 +394,7 @@
 <section class="join-section">
 	<div class="container">
 		<p class="eyebrow text-center reveal">C'est l'heure</p>
-		<h2 class="section-title text-center reveal">Rejoindre en 4 étapes</h2>
+		<h2 class="section-title text-center reveal">Rejoindre en 3 étapes</h2>
 
 		<div class="steps">
 			{#each steps as s, i}
