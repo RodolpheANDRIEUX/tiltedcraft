@@ -10,29 +10,6 @@
 		{ value: 81,   suffix: '+', label: 'mods\nactifs',   sub: 'invisibles — ils perfectionnent' },
 	];
 
-	const profiles = [
-		{
-			icon: '🏗️',
-			title: 'Bâtisseur',
-			desc: 'Tu vois le monde comme une toile. La distance de vue te laisse construire sans limite visuelle. Le world tour en stream valorise chaque chef-d\'œuvre.',
-		},
-		{
-			icon: '⚡',
-			title: 'Conquérant',
-			desc: 'Tu veux explorer, progresser, dominer. Une map de 64 000 blocs pré-générée t\'attend. L\'End s\'ouvre après ~2 semaines — sois prêt.',
-		},
-		{
-			icon: '🤝',
-			title: 'Compagnon',
-			desc: 'Le social avant tout. Des waystones pour se retrouver, des mini-events réguliers, et des coffres sur lesquels sauter à 2h du mat en voc sur Discord.',
-		},
-		{
-			icon: '🌱',
-			title: 'Débutant',
-			desc: 'Premier serveur ? L\'End est fermé les premières semaines, les waystones t\'évitent de te perdre, et il y a toujours quelqu\'un en voc sur Discord pour t\'aider à t\'installer.',
-		},
-	];
-
 
 	const mapVersions = [
 		{ label: 'Sans map',  size: null,       img: '/images/map/none.png', desc: 'Le jeu n\'affichera que là où vous explorez. Fortement déconseillé.',    url: null,                                          warn: false },
@@ -56,9 +33,10 @@
 		{
 			num: '02',
 			title: 'Importer le modpack',
-			body: 'Clique sur Add Instance → Import → colle l\'URL de l\'instance TILTEDCRAFT2. Le premier lancement télécharge le modpack (~500 Mo), ensuite il se met à jour tout seul.',
+			body: 'Clique sur Add Instance → Import → colle l\'URL de ton instance : TILTEDCRAFT2, ou TILTEDCRAFT2 - Low si ton PC est plus modeste. Le premier lancement télécharge le modpack (~500 Mo), ensuite il se met à jour tout seul.',
 			configs: [
-				{ label: 'TILTEDCRAFT2', href: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2.zip' },
+				{ label: 'TILTEDCRAFT2',       href: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2.zip' },
+				{ label: 'TILTEDCRAFT2 - Low', href: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2-Low.zip' },
 			],
 		},
 		{
@@ -66,6 +44,17 @@
 			title: 'Se connecter',
 			body: 'Ajoute ton pseudo dans #whitelist✅ sur Discord, lance l\'instance. TiltedCraft 2 apparaît automatiquement dans Multijoueur. La map lointaine arrive toute seule depuis le serveur.',
 		},
+	];
+
+	// Captures en jeu (2026-12-09), la première en grand
+	const galerie = [
+		{ img: '/images/galerie/trou-noir.webp',  alt: 'Trou noir dans un ciel violet au-dessus d\'une forêt rouge' },
+		{ img: '/images/galerie/vallee.webp',     alt: 'Vallée brumeuse au soleil, rivière et forêts' },
+		{ img: '/images/galerie/savane.webp',     alt: 'Rivière de savane et village au coucher du soleil' },
+		{ img: '/images/galerie/plage.webp',      alt: 'Plage de sable blanc et palmiers' },
+		{ img: '/images/galerie/neige.webp',      alt: 'Plaine enneigée et montagnes' },
+		{ img: '/images/galerie/crepuscule.webp', alt: 'Forêt de sapins et rivière au crépuscule' },
+		{ img: '/images/galerie/nuit.webp',       alt: 'Nuit étoilée, étoile filante et portail du Nether' },
 	];
 
 	let hoveredConfig = null;
@@ -284,104 +273,6 @@
 </section>
 
 
-<!-- ══════════════════════════════ CONFIGS ═══════════════════════════════ -->
-<section class="configs-section">
-	<div class="container">
-		<p class="eyebrow text-center reveal">Le modpack</p>
-		<h2 class="section-title text-center reveal">Une seule instance, la même pour tous</h2>
-
-		<!-- Une seule instance depuis le 2026-12-09 : mêmes mods, réglages et shaders pour tout le monde -->
-		<div class="configs-grid seule">
-			{#each [
-				{ cls: 'config-high', rank: 'TILTEDCRAFT2', icon: '💎', title: 'TILTEDCRAFT2', desc: 'Les mêmes mods, réglages et shaders (Complementary + Euphoria Patches) pour tout le monde. Se met à jour tout seul à chaque lancement.', tags: ['Complementary + EP', 'Mises à jour auto'], url: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2.zip', img: '/images/config/high.png' },
-			] as c, i}
-				<div
-					class="config-card {c.cls} reveal"
-					style="animation-delay:{i * 60}ms"
-					role="button"
-					tabindex="0"
-					aria-label="Copier le lien {c.title}"
-					on:click={() => copyConfig(c.url)}
-					on:keydown={e => e.key === 'Enter' && copyConfig(c.url)}
-					on:mouseenter={() => hoveredConfig = { icon: c.icon, title: c.title, img: c.img }}
-					on:mouseleave={() => hoveredConfig = null}
-				>
-					{#if c.recommended}<div class="badge-recommended">Recommandé</div>{/if}
-					<div class="config-rank">{c.rank}</div>
-					<div class="config-icon-big">{c.icon}</div>
-					<h3>{c.title}</h3>
-					<p>{c.desc}</p>
-					<div class="config-tags">{#each c.tags as t}<span>{t}</span>{/each}</div>
-
-					{#if copiedUrl === c.url}
-					<div class="card-copied-overlay">
-						<span class="card-copied-check">✓</span>
-						<p class="card-copied-main">Lien copié</p>
-						<p class="card-copied-hint">À coller dans Add Instance → Import</p>
-					</div>
-					{/if}
-				</div>
-			{/each}
-		</div>
-
-		<!-- Panneau aperçu interactif -->
-		<div class="config-preview-panel">
-			{#if hoveredConfig}
-				<div class="config-preview-label">
-					<span class="config-preview-icon">{hoveredConfig.icon}</span>
-					Aperçu — <strong>{hoveredConfig.title}</strong>
-				</div>
-				<img
-					src={hoveredConfig.img}
-					alt="Aperçu {hoveredConfig.title}"
-					class="config-preview-img"
-				/>
-			{:else}
-				<div class="config-preview-hint">
-					<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M1 12C3.6 7 7.3 4 12 4s8.4 3 11 8c-2.6 5-6.3 8-11 8S3.6 17 1 12Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
-					Survole l'instance pour voir un aperçu ingame
-				</div>
-			{/if}
-		</div>
-
-	</div>
-</section>
-
-
-<!-- ══════════════════════════════ LIGHTBOX ══════════════════════════════ -->
-{#if lightbox}
-<div
-	class="lightbox"
-	role="dialog"
-	aria-modal="true"
-	on:click={closeLightbox}
-	on:keydown={e => e.key === 'Escape' && closeLightbox()}
-	tabindex="-1"
->
-	<img src={lightbox} alt="Aperçu plein écran" class="lightbox-img" on:click|stopPropagation />
-	<button class="lightbox-close" on:click={closeLightbox} aria-label="Fermer">✕</button>
-</div>
-{/if}
-
-<!-- ══════════════════════════════ PROFILES ══════════════════════════════ -->
-<section class="profiles-section">
-	<div class="container">
-		<p class="eyebrow text-center reveal">Pour tout le monde</p>
-		<h2 class="section-title text-center reveal">Ton profil de joueur</h2>
-
-		<div class="profiles-grid">
-			{#each profiles as p, i}
-				<div class="profile-card reveal" style="animation-delay:{i * 70}ms">
-					<span class="profile-icon">{p.icon}</span>
-					<h3>{p.title}</h3>
-					<p>{p.desc}</p>
-				</div>
-			{/each}
-		</div>
-	</div>
-</section>
-
-
 <!-- ════════════════════════════════ JOIN ════════════════════════════════ -->
 <section class="join-section">
 	<div class="container">
@@ -510,6 +401,109 @@
 	</div>
 </section>
 
+
+<!-- ══════════════════════════════ CONFIGS ═══════════════════════════════ -->
+<section class="configs-section">
+	<div class="container">
+		<p class="eyebrow text-center reveal">Le modpack</p>
+		<h2 class="section-title text-center reveal">Deux instances, les mêmes mods</h2>
+
+		<!-- Depuis le 2026-12-09 : mêmes mods partout, seuls les réglages graphiques changent -->
+		<div class="configs-grid duo">
+			{#each [
+				{ cls: 'config-high', rank: 'Recommandée', icon: '💎', title: 'TILTEDCRAFT2', desc: 'Tous les réglages à fond : shader Complementary + Euphoria Patches complet, ombres lointaines, distance de rendu 12. Se met à jour tout seul à chaque lancement.', tags: ['Complementary + EP', 'Distance 12', 'RAM max 10 Go'], url: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2.zip', img: '/images/config/high.png' },
+				{ cls: 'config-mid', rank: 'PC modeste', icon: '🍃', title: 'TILTEDCRAFT2 - Low', desc: 'Les mêmes mods et le même shader, en plus léger : ombres courtes, effets réduits, distance de rendu 8. Se met à jour tout seul à chaque lancement.', tags: ['Complementary + EP allégé', 'Distance 8', 'RAM max 8 Go'], url: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2-Low.zip', img: '/images/config/low.png' },
+			] as c, i}
+				<div
+					class="config-card {c.cls} reveal"
+					style="animation-delay:{i * 60}ms"
+					role="button"
+					tabindex="0"
+					aria-label="Copier le lien {c.title}"
+					on:click={() => copyConfig(c.url)}
+					on:keydown={e => e.key === 'Enter' && copyConfig(c.url)}
+					on:mouseenter={() => hoveredConfig = { icon: c.icon, title: c.title, img: c.img }}
+					on:mouseleave={() => hoveredConfig = null}
+				>
+					{#if c.recommended}<div class="badge-recommended">Recommandé</div>{/if}
+					<div class="config-rank">{c.rank}</div>
+					<div class="config-icon-big">{c.icon}</div>
+					<h3>{c.title}</h3>
+					<p>{c.desc}</p>
+					<div class="config-tags">{#each c.tags as t}<span>{t}</span>{/each}</div>
+
+					{#if copiedUrl === c.url}
+					<div class="card-copied-overlay">
+						<span class="card-copied-check">✓</span>
+						<p class="card-copied-main">Lien copié</p>
+						<p class="card-copied-hint">À coller dans Add Instance → Import</p>
+					</div>
+					{/if}
+				</div>
+			{/each}
+		</div>
+
+		<!-- Panneau aperçu interactif -->
+		<div class="config-preview-panel">
+			{#if hoveredConfig}
+				<div class="config-preview-label">
+					<span class="config-preview-icon">{hoveredConfig.icon}</span>
+					Aperçu — <strong>{hoveredConfig.title}</strong>
+				</div>
+				<img
+					src={hoveredConfig.img}
+					alt="Aperçu {hoveredConfig.title}"
+					class="config-preview-img"
+				/>
+			{:else}
+				<div class="config-preview-hint">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M1 12C3.6 7 7.3 4 12 4s8.4 3 11 8c-2.6 5-6.3 8-11 8S3.6 17 1 12Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+					Survole une instance pour voir un aperçu ingame
+				</div>
+			{/if}
+		</div>
+
+	</div>
+</section>
+
+
+<!-- ══════════════════════════════ GALERIE ═══════════════════════════════ -->
+<section class="galerie-section">
+	<div class="container">
+		<p class="eyebrow text-center reveal">En jeu</p>
+		<h2 class="section-title text-center reveal">À quoi ça ressemble</h2>
+
+		<div class="galerie-grid">
+			{#each galerie as g, i}
+				<button
+					class="galerie-item reveal"
+					class:grande={i === 0}
+					style="animation-delay:{i * 60}ms"
+					on:click={() => openLightbox(g.img)}
+					aria-label="Agrandir : {g.alt}"
+				>
+					<img src={g.img} alt={g.alt} loading="lazy" />
+				</button>
+			{/each}
+		</div>
+	</div>
+</section>
+
+
+<!-- ══════════════════════════════ LIGHTBOX ══════════════════════════════ -->
+{#if lightbox}
+<div
+	class="lightbox"
+	role="dialog"
+	aria-modal="true"
+	on:click={closeLightbox}
+	on:keydown={e => e.key === 'Escape' && closeLightbox()}
+	tabindex="-1"
+>
+	<img src={lightbox} alt="Aperçu plein écran" class="lightbox-img" on:click|stopPropagation />
+	<button class="lightbox-close" on:click={closeLightbox} aria-label="Fermer">✕</button>
+</div>
+{/if}
 
 <!-- ══════════════════════════════ FINAL CTA ═════════════════════════════ -->
 <section class="cta-section">
@@ -990,8 +984,8 @@ blockquote {
 	gap: 1rem;
 	margin-bottom: 1.5rem;
 }
-.configs-grid.seule {
-	grid-template-columns: minmax(0, 360px);
+.configs-grid.duo {
+	grid-template-columns: repeat(2, minmax(0, 360px));
 	justify-content: center;
 }
 
@@ -1227,54 +1221,43 @@ blockquote {
 }
 
 
-/* ───────────────────────── PROFILES ────────────────────── */
-.profiles-section {
-	padding: 8rem 0;
-	background: linear-gradient(to bottom, transparent, rgba(8,8,16,0.97), rgba(8,8,16,0.97), transparent);
-}
-
-.profiles-grid {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 1.2rem;
-}
-
-.profile-card {
-	background: rgba(255,255,255,0.025);
-	border: 1px solid var(--border);
-	border-radius: 1rem;
-	padding: 2rem 1.6rem;
-	transition: transform 0.3s, border-color 0.3s, background 0.3s;
-}
-
-.profile-card:hover {
-	transform: translateY(-5px);
-	border-color: rgba(232,168,58,0.25);
-	background: rgba(232,168,58,0.03);
-}
-
-.profile-icon {
-	font-size: 2rem;
-	display: block;
-	margin-bottom: 1rem;
-}
-
-.profile-card h3 {
-	font-size: 1.1rem;
-	margin-bottom: 0.65rem;
-}
-
-.profile-card p {
-	color: var(--white-dim);
-	font-size: 0.88rem;
-	line-height: 1.65;
-}
-
-
 /* ───────────────────────────── JOIN ────────────────────── */
 .join-section {
 	padding: 8rem 0;
 }
+
+/* ──────────────────────────── GALERIE ──────────────────── */
+.galerie-section {
+	padding: 6rem 0 8rem;
+}
+
+.galerie-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 1rem;
+}
+
+.galerie-item {
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: 0.75rem;
+	overflow: hidden;
+	background: none;
+	cursor: zoom-in;
+	aspect-ratio: 2000 / 837;
+}
+
+.galerie-item.grande { grid-column: 1 / -1; }
+
+.galerie-item img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transition: transform 0.4s;
+}
+
+.galerie-item:hover img { transform: scale(1.03); }
 
 .steps {
 	display: flex;
@@ -1655,9 +1638,6 @@ blockquote {
 		grid-template-columns: repeat(3, 1fr);
 	}
 
-	.profiles-grid {
-		grid-template-columns: repeat(2, 1fr);
-	}
 }
 
 @media (max-width: 600px) {
@@ -1671,7 +1651,11 @@ blockquote {
 		grid-template-columns: 1fr 1fr;
 	}
 
-	.profiles-grid {
+	.configs-grid.duo {
+		grid-template-columns: 1fr;
+	}
+
+	.galerie-grid {
 		grid-template-columns: 1fr;
 	}
 
