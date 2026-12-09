@@ -56,13 +56,9 @@
 		{
 			num: '02',
 			title: 'Importer le modpack',
-			body: 'Clique sur Add Instance → Import → colle l\'URL de ta config. 5 versions disponibles. Le premier lancement télécharge le modpack (~500 Mo), ensuite il se met à jour tout seul.',
+			body: 'Clique sur Add Instance → Import → colle l\'URL de l\'instance TILTEDCRAFT2. Le premier lancement télécharge le modpack (~500 Mo), ensuite il se met à jour tout seul.',
 			configs: [
-				{ label: 'Grille-Pain',    href: 'https://tiltedcraft.fr/pack/TiltedCraft2-grille-pain.zip' },
-				{ label: 'Lower Mid',      href: 'https://tiltedcraft.fr/pack/TiltedCraft2-lower-mid.zip' },
-				{ label: 'Mid-range',      href: 'https://tiltedcraft.fr/pack/TiltedCraft2-mid-range.zip' },
-				{ label: 'High End ✦',     href: 'https://tiltedcraft.fr/pack/TiltedCraft2-high-end.zip' },
-				{ label: 'Master Race',    href: 'https://tiltedcraft.fr/pack/TiltedCraft2-master-race.zip' },
+				{ label: 'TILTEDCRAFT2', href: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2.zip' },
 			],
 		},
 		{
@@ -291,17 +287,13 @@
 <!-- ══════════════════════════════ CONFIGS ═══════════════════════════════ -->
 <section class="configs-section">
 	<div class="container">
-		<p class="eyebrow text-center reveal">Accessible à tous</p>
-		<h2 class="section-title text-center reveal">5 configs, zéro excuse</h2>
+		<p class="eyebrow text-center reveal">Le modpack</p>
+		<h2 class="section-title text-center reveal">Une seule instance, la même pour tous</h2>
 
-		<!-- 5 configs Windows -->
-		<div class="configs-grid">
+		<!-- Une seule instance depuis le 2026-12-09 : mêmes mods, réglages et shaders pour tout le monde -->
+		<div class="configs-grid seule">
 			{#each [
-				{ cls: 'config-toast', rank: 'GRILLE-PAIN', icon: '🍞', title: 'Grille-Pain', desc: 'Tourne sur un vieux laptop qui ne supportait même pas le vanilla. Vraiment.', tags: ['Ultra léger', 'Vieux PC ✓'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-grille-pain.zip', img: '/images/config/grillepain.png' },
-				{ cls: 'config-lower', rank: 'LOWER MID',   icon: '🖥️', title: 'Lower Mid',   desc: "Un PC d'il y a quelques années ? Cette config est faite pour toi.",          tags: ['Léger', 'Stable'],         url: 'https://tiltedcraft.fr/pack/TiltedCraft2-lower-mid.zip',  img: '/images/config/low.png' },
-				{ cls: 'config-mid',   rank: 'MID-RANGE',   icon: '⚡', title: 'Mid-range',   desc: 'Performances équilibrées, shaders optimisés. Jouer bien sans sacrifier trop le visuel.', tags: ['Équilibré', 'Shaders opt.'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-mid-range.zip', img: '/images/config/mid.png' },
-				{ cls: 'config-high',  rank: 'HIGH END',    icon: '💎', title: 'High End',    desc: 'Quasi-max sans concession. Pour les machines gaming.',             tags: ['Good fps', 'Good Shaders'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-high-end.zip',     recommended: true, img: '/images/config/high.png' },
-				{ cls: 'config-master',rank: 'MASTER RACE', icon: '🚀', title: 'Master Race', desc: "3 fps · Shaders full · Render distance maximale. Si t'as pas une 5090 tu peux appeler les pompiers.", tags: ['3 fps', 'Full shaders'], url: 'https://tiltedcraft.fr/pack/TiltedCraft2-master-race.zip', img: '/images/config/master.png' },
+				{ cls: 'config-high', rank: 'TILTEDCRAFT2', icon: '💎', title: 'TILTEDCRAFT2', desc: 'Les mêmes mods, réglages et shaders (Complementary + Euphoria Patches) pour tout le monde. Se met à jour tout seul à chaque lancement.', tags: ['Complementary + EP', 'Mises à jour auto'], url: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2.zip', img: '/images/config/high.png' },
 			] as c, i}
 				<div
 					class="config-card {c.cls} reveal"
@@ -347,7 +339,7 @@
 			{:else}
 				<div class="config-preview-hint">
 					<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M1 12C3.6 7 7.3 4 12 4s8.4 3 11 8c-2.6 5-6.3 8-11 8S3.6 17 1 12Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
-					Survole une config pour voir un aperçu ingame
+					Survole l'instance pour voir un aperçu ingame
 				</div>
 			{/if}
 		</div>
@@ -997,6 +989,10 @@ blockquote {
 	grid-template-columns: repeat(5, 1fr);
 	gap: 1rem;
 	margin-bottom: 1.5rem;
+}
+.configs-grid.seule {
+	grid-template-columns: minmax(0, 360px);
+	justify-content: center;
 }
 
 /* ── config preview panel ── */
