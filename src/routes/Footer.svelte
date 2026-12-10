@@ -29,8 +29,7 @@
 	}
 
 	.marque {
-		font-weight: 800;
-		font-stretch: 125%;
+		font-weight: 700;
 		color: var(--sable);
 	}
 

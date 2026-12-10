@@ -1,14 +1,38 @@
 <script>
+	import { onMount } from 'svelte';
 	import IconeDiscord from '$lib/IconeDiscord.svelte';
 	import { DISCORD } from '$lib/liens.js';
 
-	// Chiffres relevés le 2026-12-09 : rayon Voxy des instances (16,125 et 8,75 sections de 32 chunks),
-	// mods du pack, régions générées dans l'Overworld (7 511 × 512 × 512 blocs), pas de bordure.
+	// Choisis par Rodolphe le 2026-12-10. Distance : le serveur envoie le paysage lointain jusqu'à 1 024 chunks
+	// (voxygen radius et VSS lod.distance de l'Overworld), soit 16 384 blocs. Mods : le pack. Temps : son estimation.
 	const chiffres = [
-		{ valeur: '516', unite: 'chunks', texte: 'de paysage visible au loin, soit 8 km (280 sur l’instance Low)' },
-		{ valeur: '118', unite: 'mods', texte: 'le même pack pour tout le monde, mis à jour à chaque lancement' },
-		{ valeur: '2 000', unite: 'km²', texte: 'de monde déjà généré, et aucune bordure' },
+		{ n: 16384, unite: 'blocs', texte: 'de distance de vue au maximum, soit 1 024 chunks de paysage autour de toi' },
+		{ n: 118, unite: 'mods', texte: 'le même pack pour tout le monde, mis à jour à chaque lancement' },
+		{ n: 60, unite: 'secondes', texte: 'environ, entre le lancement et la partie, une fois installé' },
 	];
+
+	let blocChiffres;
+
+	function compter(el, cible, duree = 1600) {
+		const debut = performance.now();
+		const pas = (maintenant) => {
+			const p = Math.min((maintenant - debut) / duree, 1);
+			el.textContent = Math.round((1 - (1 - p) ** 3) * cible).toLocaleString('fr-FR');
+			if (p < 1) requestAnimationFrame(pas);
+		};
+		requestAnimationFrame(pas);
+	}
+
+	onMount(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const observateur = new IntersectionObserver(([e]) => {
+			if (!e.isIntersecting) return;
+			observateur.disconnect();
+			blocChiffres.querySelectorAll('[data-n]').forEach((el) => compter(el, Number(el.dataset.n)));
+		}, { threshold: 0.4 });
+		observateur.observe(blocChiffres);
+		return () => observateur.disconnect();
+	});
 
 	const galerie = [
 		{ nom: 'vallee',     alt: 'Vallée brumeuse au soleil, rivière et forêts' },
@@ -23,6 +47,7 @@
 	const instances = [
 		{
 			nom: 'TILTEDCRAFT2',
+			icone: '💎',
 			pour: 'Recommandée',
 			recommandee: true,
 			lien: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2.zip',
@@ -35,6 +60,7 @@
 		},
 		{
 			nom: 'TILTEDCRAFT2 - Low',
+			icone: '🍃',
 			pour: 'PC modeste',
 			recommandee: false,
 			lien: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2-Low.zip',
@@ -129,10 +155,10 @@
 </section>
 
 <section id="chiffres" class="chiffres-section container" aria-label="En chiffres">
-	<ul class="chiffres">
+	<ul class="chiffres" bind:this={blocChiffres}>
 		{#each chiffres as c}
 			<li>
-				<p class="valeur">{c.valeur} <span>{c.unite}</span></p>
+				<p class="valeur"><span data-n={c.n}>{c.n.toLocaleString('fr-FR')}</span> <span class="unite">{c.unite}</span></p>
 				<p class="texte">{c.texte}</p>
 			</li>
 		{/each}
@@ -216,7 +242,7 @@
 						{#each instances as inst}
 							<article class="instance" class:recommandee={inst.recommandee}>
 								<header>
-									<h4>{inst.nom}</h4>
+									<h4><span class="icone" aria-hidden="true">{inst.icone}</span> {inst.nom}</h4>
 									<span class="pour">{inst.pour}</span>
 								</header>
 								{#each inst.lignes as [cle, val]}
@@ -260,12 +286,55 @@
 						Rejoindre le Discord
 					</a>
 					<p>Une fois ajouté, lance l’instance : TiltedCraft&nbsp;2 est déjà dans <strong>Multijoueur</strong>. Le paysage lointain arrive tout seul depuis le serveur.</p>
-					<p class="note">Un souci ? Demande à <strong>@Tilted bot</strong> sur le Discord.</p>
 				</div>
 			</li>
 		</ol>
 	</div>
 </section>
+
+<!-- ─── Mia ─── -->
+<section class="mia" aria-labelledby="titre-mia">
+	<div class="container mia-grille">
+		<div class="mia-texte">
+			<h2 id="titre-mia">Mia, l’IA du serveur</h2>
+			<p class="mia-intro">
+				MiaCraft vit dans le chat du jeu et sur le Discord. Appelle-la « Mia » : elle répond, en peu de mots et avec un humour un peu sec.
+			</p>
+			<ul class="mia-points">
+				<li><strong>En jeu</strong>, elle accueille les nouveaux et commente parfois une mort ou un beau succès.</li>
+				<li><strong>Sur Discord</strong>, tague <strong>@Tilted bot</strong> : une stat, un classement, l’heure ou la météo en jeu, un mod.</li>
+				<li><strong>Elle se souvient</strong> : après chaque soirée, elle note ce qui s’est passé.</li>
+			</ul>
+		</div>
+
+		<figure class="chat">
+			<div class="chat-lignes">
+				<p>&lt;Steve&gt; mia la nuit tombe dans combien ?</p>
+				<p class="dit-mia">&lt;MiaCraft&gt; Trois minutes. Prépare ton lit.</p>
+				<p class="evenement">Steve a été tué par un zombie</p>
+				<p class="dit-mia">&lt;MiaCraft&gt; RIP.</p>
+				<p>&lt;Alex&gt; mia j’ai miné combien de diamants ?</p>
+				<p class="dit-mia">&lt;MiaCraft&gt; 37. Pas mal.</p>
+			</div>
+			<figcaption>Exemple dans le chat du jeu</figcaption>
+		</figure>
+	</div>
+</section>
+
+
+<!-- ─── Prêt à jouer ? (d'avant la refonte) ─── -->
+<section class="cta-section">
+	<div class="cta-glow" aria-hidden="true"></div>
+	<div class="container cta-inner">
+		<p class="cta-hint">Un problème ? Demande à Mia : tague <code>@Tilted bot</code> sur le Discord.</p>
+		<h2 class="cta-title">Prêt à jouer ?</h2>
+		<a href={DISCORD} target="_blank" rel="noopener noreferrer" class="btn-discord large">
+			<IconeDiscord taille={22} />
+			Rejoindre le Discord
+		</a>
+	</div>
+</section>
+
 
 
 <style>
@@ -435,16 +504,14 @@
 
 .valeur {
 	font-size: clamp(2rem, 4.5vw, 3.25rem);
-	font-weight: 800;
-	font-stretch: 125%;
+	font-weight: 700;
 	line-height: 1;
 	color: var(--soleil);
 	font-variant-numeric: tabular-nums;
 }
 
-.valeur span {
+.unite {
 	font-size: 0.45em;
-	font-stretch: 100%;
 	font-weight: 700;
 	color: var(--sable);
 }
@@ -563,29 +630,35 @@
 	padding-bottom: clamp(3rem, 6vw, 4.5rem);
 }
 
-/* trait qui relie les numéros */
+/* sentier en pointillés qui relie les numéros */
 .etape:not(:last-child)::before {
 	content: '';
 	position: absolute;
 	left: calc(1.75rem - 1px);
-	top: 4.25rem;
+	top: 4.5rem;
 	bottom: 0.75rem;
 	width: 2px;
-	background: var(--ligne);
+	background: repeating-linear-gradient(to bottom, rgba(232, 168, 58, 0.45) 0 6px, transparent 6px 13px);
 }
 
+/* tuiles un peu penchées (Tilted), chacune à sa façon */
 .numero {
 	width: 3.5rem;
 	height: 3.5rem;
 	display: grid;
 	place-items: center;
+	border-radius: 14px;
 	background: var(--soleil);
 	color: var(--encre);
-	font-size: 1.75rem;
-	font-weight: 800;
-	font-stretch: 125%;
+	box-shadow: 5px 5px 0 rgba(232, 168, 58, 0.22);
+	font-size: 1.7rem;
+	font-weight: 700;
 	line-height: 1;
+	rotate: -6deg;
 }
+
+.etape:nth-child(2) .numero { rotate: 5deg; }
+.etape:nth-child(3) .numero { rotate: -3deg; }
 
 .corps {
 	min-width: 0;
@@ -629,13 +702,16 @@ h3 {
 	row-gap: 0;
 	background: var(--sous-bois);
 	border: 1px solid var(--ligne);
-	border-radius: 8px;
+	border-radius: 16px;
 	overflow: hidden;
 }
 
 .instance.recommandee {
 	border-color: var(--soleil);
+	background: linear-gradient(rgba(232, 168, 58, 0.05), rgba(232, 168, 58, 0.05)), var(--sous-bois);
 }
+
+.icone { margin-right: 0.2rem; }
 
 .instance header {
 	display: flex;
@@ -648,8 +724,7 @@ h3 {
 
 h4 {
 	font-size: 1.2rem;
-	font-weight: 800;
-	font-stretch: 125%;
+	font-weight: 700;
 	line-height: 1.15;
 }
 
@@ -702,7 +777,7 @@ h4 {
 	gap: 0.45rem;
 	min-height: 44px;
 	padding: 0 1rem;
-	border-radius: 6px;
+	border-radius: 10px;
 	font-weight: 700;
 	font-size: 0.9375rem;
 	background: var(--soleil);
@@ -714,6 +789,132 @@ h4 {
 
 .copier.fait {
 	background: var(--sable);
+}
+
+/* ─── Mia ─── */
+.mia {
+	padding: clamp(3rem, 7vw, 5rem) 0;
+	border-top: 1px solid var(--ligne);
+}
+
+.mia-grille {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: clamp(2rem, 5vw, 4rem);
+	align-items: center;
+}
+
+.mia h2 {
+	font-size: clamp(2rem, 4.5vw, 3.25rem);
+}
+
+.mia-intro {
+	margin-top: 1rem;
+	font-size: 1.125rem;
+	max-width: 34rem;
+}
+
+.mia-points {
+	list-style: none;
+	margin-top: 1.5rem;
+	display: grid;
+	gap: 0.75rem;
+	color: var(--sable-2);
+	max-width: 34rem;
+}
+
+.mia-points li {
+	padding-left: 1.4rem;
+	position: relative;
+}
+
+.mia-points li::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.55em;
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 3px;
+	background: var(--mia);
+	rotate: 12deg;
+}
+
+.mia-points strong { color: var(--sable); }
+
+.chat {
+	rotate: 1.5deg;
+}
+
+.chat-lignes {
+	padding: 1.25rem 1.4rem;
+	border-radius: 16px;
+	background: rgba(0, 0, 0, 0.45);
+	border: 1px solid var(--ligne);
+	font-family: var(--font-mono);
+	font-size: 0.9rem;
+	line-height: 1.5;
+	text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+	display: grid;
+	gap: 0.35rem;
+}
+
+.dit-mia { color: var(--mia); }
+
+.evenement { color: var(--sable-2); }
+
+.chat figcaption {
+	margin-top: 0.75rem;
+	font-size: 0.875rem;
+	color: var(--sable-2);
+	text-align: right;
+}
+
+/* ─── Prêt à jouer ? (repris d'avant la refonte) ─── */
+.cta-section {
+	padding: 10rem 0;
+	text-align: center;
+	position: relative;
+	overflow: hidden;
+}
+
+.cta-glow {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 600px;
+	height: 300px;
+	background: radial-gradient(ellipse at center, rgba(88,101,242,0.12) 0%, transparent 70%);
+	pointer-events: none;
+}
+
+.cta-inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.5rem;
+}
+
+.cta-hint {
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	color: var(--muted);
+	letter-spacing: 0.04em;
+}
+
+.cta-hint code {
+	color: var(--white-dim);
+	background: rgba(255,255,255,0.06);
+	padding: 0.1em 0.4em;
+	border-radius: 0.2em;
+	font-family: var(--font-mono);
+}
+
+.cta-title {
+	font-size: clamp(2.5rem, 6vw, 5rem);
+	margin: 0;
 }
 
 /* ─── Petits écrans ─── */
@@ -745,8 +946,14 @@ h4 {
 
 	.etape:not(:last-child)::before {
 		left: calc(1.375rem - 1px);
-		top: 3.5rem;
+		top: 3.75rem;
 	}
+
+	.mia-grille { grid-template-columns: 1fr; }
+
+	.chat { rotate: none; }
+
+	.cta-section { padding: 6rem 0; }
 
 	.instances { gap: 1.25rem; }
 
