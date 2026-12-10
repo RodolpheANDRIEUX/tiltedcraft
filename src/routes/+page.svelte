@@ -30,7 +30,7 @@
 				['Shader', 'Complementary + Euphoria Patches, tous les effets'],
 				['Distance de rendu', '12 chunks'],
 				['Paysage lointain', '516 chunks, environ 8 km'],
-				['Mémoire réservée au jeu', '10 Go'],
+				['Mémoire réservée au jeu', '16 Go'],
 			],
 		},
 		{
@@ -42,7 +42,7 @@
 				['Shader', 'Le même, allégé : ombres courtes, effets réduits'],
 				['Distance de rendu', '8 chunks'],
 				['Paysage lointain', '280 chunks, environ 4,5 km'],
-				['Mémoire réservée au jeu', '8 Go'],
+				['Mémoire réservée au jeu', '12 Go'],
 			],
 		},
 	];
@@ -90,33 +90,46 @@
 </svelte:head>
 
 
-<!-- ─── Image et présentation ─── -->
-<div class="banniere">
-	<img
-		src="/images/hero-2400.webp"
-		srcset="/images/hero-1200.webp 1200w, /images/hero-2400.webp 2400w"
-		sizes="100vw"
-		width="2400" height="1005"
-		alt="Le monde vu du ciel : crêtes rocheuses, forêts et une coulée de lave"
-		fetchpriority="high"
-	/>
-</div>
+<!-- ─── Premier écran : celui d'avant la refonte du 2026-12-09, remis à sa demande le 2026-12-10 ─── -->
+<section class="hero">
+	<div class="hero-bg" aria-hidden="true">
+		<img
+			src="/images/hero-2400.webp"
+			srcset="/images/hero-1200.webp 1200w, /images/hero-2400.webp 2400w"
+			sizes="100vw"
+			alt=""
+			class="hero-bg-img"
+			fetchpriority="high"
+		/>
+		<div class="hero-bg-gradient"></div>
+	</div>
 
-<section class="intro container">
-	<h1>TILTEDCRAFT</h1>
-	<p class="accroche">
-		Pas un modpack RPG, pas un serveur moddé classique. Juste du Minecraft, comme si Mojang avait sorti Minecraft&nbsp;2.
-	</p>
-	<p class="fiche">Minecraft 26.3 sur Fabric, accès sur liste blanche.</p>
-	<div class="actions">
-		<a href="#rejoindre" class="bouton bouton-soleil">Rejoindre en 3 étapes</a>
-		<a href={DISCORD} target="_blank" rel="noopener noreferrer" class="bouton bouton-contour">
-			<IconeDiscord taille={18} />
-			Discord
+	<div class="hero-inner">
+		<p class="badge">Minecraft 26.3 &nbsp;·&nbsp; Fabric &nbsp;·&nbsp; Vanilla++</p>
+
+		<h1>TILTED<span class="h1-accent">CRAFT</span></h1>
+
+		<p class="tagline">
+			Pas un modpack RPG, pas un serveur moddé classique.<br />
+			<span class="tagline-em">Juste du Minecraft… comme si Mojang avait sorti Minecraft&nbsp;2.</span>
+		</p>
+
+		<a href={DISCORD} target="_blank" rel="noopener noreferrer" class="btn-discord large">
+			<IconeDiscord taille={22} />
+			Rejoindre sur Discord
 		</a>
 	</div>
 
-	<ul class="chiffres" aria-label="En chiffres">
+	<div class="scroll-cta" aria-hidden="true">
+		<span class="scroll-text">Scroll</span>
+		<div class="scroll-arrow">
+			<svg width="16" height="24" viewBox="0 0 16 24" fill="none"><path d="M8 0v20M1 13l7 7 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</div>
+	</div>
+</section>
+
+<section id="chiffres" class="chiffres-section container" aria-label="En chiffres">
+	<ul class="chiffres">
 		{#each chiffres as c}
 			<li>
 				<p class="valeur">{c.valeur} <span>{c.unite}</span></p>
@@ -256,53 +269,156 @@
 
 
 <style>
-/* ─── Bannière et présentation ─── */
-.banniere {
-	margin-top: var(--entete);
-	height: clamp(260px, 56vh, 620px);
-	background: var(--sous-bois);
+/* ─── Premier écran (repris tel quel d'avant la refonte ; le fondu va vers le fond actuel) ─── */
+.hero {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 8rem var(--gap) 6rem;
+	position: relative;
+	font-family: var(--font-head);
+	line-height: 1.65;
 }
 
-.banniere img {
+.hero-bg {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+}
+
+.hero-bg-img {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	object-position: center;
 }
 
-.intro {
-	padding-top: clamp(2rem, 5vw, 3.5rem);
-	padding-bottom: clamp(3rem, 7vw, 5rem);
+.hero-bg-gradient {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(to top,    rgba(15,26,22,1) 0%, rgba(15,26,22,0.7) 25%, transparent 55%),
+		linear-gradient(to bottom, rgba(5,5,8,0.75) 0%, transparent 30%);
 }
 
-h1 {
-	font-size: clamp(2rem, 9.6vw, 8rem);
-	line-height: 0.9;
-	letter-spacing: -0.02em;
-	margin-left: -0.04em;
-}
-
-.accroche {
-	margin-top: 1.25rem;
-	max-width: 36rem;
-	font-size: clamp(1.15rem, 2vw, 1.35rem);
-	line-height: 1.45;
-}
-
-.fiche {
-	margin-top: 0.75rem;
-	color: var(--sable-2);
-}
-
-.actions {
-	margin-top: 1.75rem;
+.hero-inner {
+	position: relative;
+	z-index: 2;
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.75rem;
+	flex-direction: column;
+	align-items: center;
+}
+
+.badge {
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--gold);
+	border: 1px solid var(--gold-dim);
+	padding: 0.38rem 1.1rem;
+	border-radius: 2rem;
+	margin-bottom: 2.5rem;
+	display: inline-block;
+	background: rgba(5,5,8,0.55);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+
+.hero h1 {
+	font-size: clamp(2.8rem, 9vw, 9.5rem);
+	font-weight: 800;
+	font-stretch: normal;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	text-transform: uppercase;
+	margin-bottom: 2rem;
+	color: var(--white);
+	white-space: nowrap;
+	text-shadow: 0 2px 24px rgba(0,0,0,0.2), 0 0 60px rgba(0,0,0,0.5);
+}
+
+.h1-accent {
+	display: inline;
+	color: var(--white);
+}
+
+.tagline {
+	font-size: clamp(1rem, 2.2vw, 1.2rem);
+	color: rgba(240,240,240,0.92);
+	line-height: 1.7;
+	max-width: 600px;
+	margin-bottom: 2.5rem;
+	text-shadow: 0 1px 12px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.tagline-em {
+	color: var(--white);
+	font-weight: 500;
+}
+
+.hero::after {
+	content: '';
+	position: absolute;
+	bottom: -6rem;
+	left: 0;
+	right: 0;
+	height: 6rem;
+	background: linear-gradient(to bottom, var(--nuit), transparent);
+	pointer-events: none;
+	z-index: 3;
+}
+
+.scroll-cta {
+	position: absolute;
+	bottom: 2rem;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.4rem;
+	color: rgba(240,240,240,0.35);
+	animation: scroll-fade 2.5s ease-in-out infinite;
+}
+
+.scroll-text {
+	font-family: var(--font-mono);
+	font-size: 0.62rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+
+.scroll-arrow {
+	animation: scroll-bounce 2.5s ease-in-out infinite;
+}
+
+@keyframes scroll-fade {
+	0%, 100% { opacity: 0.4; }
+	50%       { opacity: 0.9; }
+}
+
+@keyframes scroll-bounce {
+	0%, 100% { transform: translateY(0); }
+	50%       { transform: translateY(5px); }
+}
+
+@media (max-width: 600px) {
+	.hero h1 { font-size: clamp(2.8rem, 14vw, 5rem); white-space: normal; }
+}
+
+/* ─── Chiffres ─── */
+.chiffres-section {
+	padding-top: 5rem;
+	padding-bottom: clamp(3rem, 7vw, 5rem);
 }
 
 .chiffres {
 	list-style: none;
-	margin-top: clamp(2.5rem, 6vw, 4rem);
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
 	border-top: 1px solid var(--ligne);
