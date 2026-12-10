@@ -8,7 +8,7 @@
 	const chiffres = [
 		{ n: 16384, unite: 'blocs', texte: 'de distance de vue au maximum, soit 1 024 chunks de paysage autour de toi' },
 		{ n: 118, unite: 'mods', texte: 'le même pack pour tout le monde, mis à jour à chaque lancement' },
-		{ n: 60, unite: 'secondes', texte: 'environ, entre le lancement et la partie, une fois installé' },
+		{ n: 60, unite: 'secondes', texte: 'pour jouer, téléchargement et installation compris' },
 	];
 
 	let blocChiffres;
