@@ -73,6 +73,49 @@
 		},
 	];
 
+	// packs faits par Rodolphe pour macOS (2026-12-12), leurs propres versions de mods
+	const instancesMac = [
+		{
+			nom: 'TILTEDCRAFT2 - Mac',
+			icone: '🍎',
+			pour: 'Conseillée sur Mac',
+			recommandee: true,
+			lien: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2-Mac.zip',
+			lignes: [
+				['Shader', 'Solas'],
+				['Distance de rendu', '8 chunks'],
+				['Paysage lointain', '256 chunks avec Distant Horizons, environ 4 km'],
+				['Mémoire réservée au jeu', '8 Go'],
+			],
+		},
+		{
+			nom: 'TILTEDCRAFT2 - Mac EP',
+			icone: '🌙',
+			pour: 'Variante OpenGL',
+			recommandee: false,
+			lien: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2-Mac-EP.zip',
+			lignes: [
+				['Shader', 'Complementary + Euphoria Patches'],
+				['Distance de rendu', '8 chunks'],
+				['Paysage lointain', '256 chunks avec Distant Horizons, environ 4 km'],
+				['Mémoire réservée au jeu', '8 Go'],
+			],
+		},
+		{
+			nom: 'TILTEDCRAFT2 - Mac Voxy Metal',
+			icone: '🧪',
+			pour: 'Expérimentale, Apple Silicon',
+			recommandee: false,
+			lien: 'https://tiltedcraft.fr/pack/TILTEDCRAFT2-Mac-VoxyMetal.zip',
+			lignes: [
+				['Shader', 'Complementary + Euphoria Patches'],
+				['Distance de rendu', '8 chunks'],
+				['Paysage lointain', '280 chunks avec Voxy Metal, environ 4,5 km'],
+				['Mémoire réservée au jeu', '8 Go'],
+			],
+		},
+	];
+
 	let copie = $state(null);
 	let minuteur;
 
@@ -238,8 +281,7 @@
 						colle le lien et valide. Le premier lancement télécharge le modpack, ensuite il se met à jour tout seul.
 					</p>
 
-					<div class="instances">
-						{#each instances as inst}
+					{#snippet carte(inst)}
 							<article class="instance" class:recommandee={inst.recommandee}>
 								<header>
 									<h4><span class="icone" aria-hidden="true">{inst.icone}</span> {inst.nom}</h4>
@@ -269,9 +311,18 @@
 									</button>
 								</div>
 							</article>
-						{/each}
+					{/snippet}
+
+					<div class="instances">
+						{#each instances as inst}{@render carte(inst)}{/each}
 					</div>
 					<p class="note">Les deux instances ont les mêmes 118 mods et vont sur le même serveur. Tu peux installer les deux et changer quand tu veux.</p>
+
+					<h4 class="titre-mac">Sur Mac</h4>
+					<div class="instances">
+						{#each instancesMac as inst}{@render carte(inst)}{/each}
+					</div>
+					<p class="note">Faites pour macOS, avec leurs propres versions de mods, sur le même serveur. Voxy Metal est un portage non officiel, pour les Mac Apple Silicon seulement.</p>
 					<p class="sr-only" aria-live="polite">{copie ? 'Lien copié' : ''}</p>
 				</div>
 			</li>
@@ -688,6 +739,11 @@ h3 {
 }
 
 /* comparatif des instances */
+.titre-mac {
+	margin-top: 2.5rem;
+	font-size: 1.25rem;
+}
+
 .instances {
 	margin-top: 1.75rem;
 	display: grid;
