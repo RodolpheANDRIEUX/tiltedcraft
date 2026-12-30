@@ -34,13 +34,15 @@
 		return () => observateur.disconnect();
 	});
 
+	// la première s'affiche en grand, les autres sur 2 colonnes
 	const galerie = [
+		{ nom: 'end',        alt: 'L’End : trou noir, piliers d’obsidienne et dragon' },
 		{ nom: 'vallee',     alt: 'Vallée brumeuse au soleil, rivière et forêts' },
 		{ nom: 'savane',     alt: 'Rivière de savane au coucher du soleil' },
 		{ nom: 'plage',      alt: 'Plage de sable blanc et arbres de savane' },
 		{ nom: 'neige',      alt: 'Plaine enneigée et montagnes au loin' },
 		{ nom: 'crepuscule', alt: 'Forêt de sapins et rivière au crépuscule' },
-		{ nom: 'end',        alt: 'L’End : trou noir, piliers d’obsidienne et dragon' },
+		{ nom: 'nuit',       alt: 'Nuit étoilée et portail du Nether' },
 	];
 
 	// Une instance de plus = une entrée de plus : les cartes se rangent seules.
@@ -214,12 +216,12 @@
 	<h2 id="titre-galerie" class="sr-only">Captures en jeu</h2>
 	<ul>
 		{#each galerie as g, i}
-			<li>
+			<li class:grande={i === 0}>
 				<button onclick={() => ouvrir(i)} aria-label="Agrandir : {g.alt}">
 					<img
 						src="/images/galerie/{g.nom}-1200.webp"
 						srcset="/images/galerie/{g.nom}-1200.webp 1200w, /images/galerie/{g.nom}.webp 2000w"
-						sizes="(max-width: 700px) 100vw, 50vw"
+						sizes={i === 0 ? '100vw' : '(max-width: 700px) 100vw, 50vw'}
 						width="1200" height="502"
 						alt={g.alt}
 						loading="lazy"
@@ -581,6 +583,8 @@
 	grid-template-columns: repeat(2, 1fr);
 	gap: 4px;
 }
+
+.galerie .grande { grid-column: 1 / -1; }
 
 .galerie button {
 	display: block;
