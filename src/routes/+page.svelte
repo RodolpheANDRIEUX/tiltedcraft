@@ -40,7 +40,7 @@
 		{ nom: 'plage',      alt: 'Plage de sable blanc et arbres de savane' },
 		{ nom: 'neige',      alt: 'Plaine enneigée et montagnes au loin' },
 		{ nom: 'crepuscule', alt: 'Forêt de sapins et rivière au crépuscule' },
-		{ nom: 'nuit',       alt: 'Nuit étoilée et portail du Nether' },
+		{ nom: 'end',        alt: 'L’End : trou noir, piliers d’obsidienne et dragon' },
 	];
 
 	// Une instance de plus = une entrée de plus : les cartes se rangent seules.
