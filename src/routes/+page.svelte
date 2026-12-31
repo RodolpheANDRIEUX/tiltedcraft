@@ -7,7 +7,7 @@
 	// (voxygen radius et VSS lod.distance de l'Overworld), soit 16 384 blocs. Mods : le pack. Temps : son estimation.
 	const chiffres = [
 		{ n: 16384, unite: 'blocs', texte: 'de distance de vue au maximum, soit 1 024 chunks de paysage autour de toi' },
-		{ n: 118, unite: 'mods', texte: 'le même pack pour tout le monde, mis à jour à chaque lancement' },
+		{ n: 119, unite: 'mods', texte: 'le même pack pour tout le monde, mis à jour à chaque lancement' },
 		{ n: 60, unite: 'secondes', texte: 'pour jouer, téléchargement et installation compris' },
 	];
 
@@ -324,7 +324,7 @@
 							</article>
 						{/each}
 					</div>
-					<p class="note">Les deux instances ont les mêmes 118 mods et vont sur le même serveur. Tu peux installer les deux et changer quand tu veux.</p>
+					<p class="note">Les deux instances ont les mêmes 119 mods et vont sur le même serveur. Tu peux installer les deux et changer quand tu veux.</p>
 
 					<p class="sr-only" aria-live="polite">{copie ? 'Lien copié' : ''}</p>
 				</div>
