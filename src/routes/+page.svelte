@@ -34,9 +34,9 @@
 		return () => observateur.disconnect();
 	});
 
-	// la première s'affiche en grand, les autres sur 2 colonnes
+	// la première s'affiche en grand, donc aussi en 3440 px ; les autres sur 2 colonnes, 2000 px suffisent
 	const galerie = [
-		{ nom: 'end',        alt: 'L’End : trou noir, piliers d’obsidienne et dragon' },
+		{ nom: 'end', max: 3440, alt: 'L’End : trou noir, piliers d’obsidienne et dragon' },
 		{ nom: 'vallee',     alt: 'Vallée brumeuse au soleil, rivière et forêts' },
 		{ nom: 'savane',     alt: 'Rivière de savane au coucher du soleil' },
 		{ nom: 'plage',      alt: 'Plage de sable blanc et arbres de savane' },
@@ -220,7 +220,7 @@
 				<button onclick={() => ouvrir(i)} aria-label="Agrandir : {g.alt}">
 					<img
 						src="/images/galerie/{g.nom}-1200.webp"
-						srcset="/images/galerie/{g.nom}-1200.webp 1200w, /images/galerie/{g.nom}.webp 2000w"
+						srcset="/images/galerie/{g.nom}-1200.webp 1200w, /images/galerie/{g.nom}.webp 2000w{g.max ? `, /images/galerie/${g.nom}-${g.max}.webp ${g.max}w` : ''}"
 						sizes={i === 0 ? '100vw' : '(max-width: 700px) 100vw, 50vw'}
 						width="1200" height="502"
 						alt={g.alt}
@@ -241,7 +241,8 @@
 	onkeydown={touche}
 >
 	{#if ouverte >= 0}
-		<img src="/images/galerie/{galerie[ouverte].nom}.webp" alt={galerie[ouverte].alt} />
+		{@const g = galerie[ouverte]}
+		<img src="/images/galerie/{g.nom}{g.max ? `-${g.max}` : ''}.webp" alt={galerie[ouverte].alt} />
 		<p class="legende">{galerie[ouverte].alt} <span>{ouverte + 1} / {galerie.length}</span></p>
 	{/if}
 	<button class="nav precedente" onclick={() => changer(-1)} aria-label="Capture précédente">
@@ -582,6 +583,9 @@
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
 	gap: 4px;
+	/* 3440 px = la définition de la grande image : ne pas l'étirer */
+	max-width: 3440px;
+	margin-inline: auto;
 }
 
 .galerie .grande { grid-column: 1 / -1; }
