@@ -34,9 +34,10 @@
 		return () => observateur.disconnect();
 	});
 
-	// la première s'affiche en grand, donc aussi en 3440 px ; les autres sur 2 colonnes, 2000 px suffisent
+	// La première s'affiche en grand, les autres sur 2 colonnes. Fichiers tirés des captures d'origine (3440×1440) :
+	// {nom}-1440.avif pour la page, {nom}-3440.avif pour le plein écran, {nom}.webp pour les navigateurs sans AVIF.
 	const galerie = [
-		{ nom: 'end', max: 3440, alt: 'L’End : trou noir, piliers d’obsidienne et dragon' },
+		{ nom: 'end',        alt: 'L’End : trou noir, piliers d’obsidienne et dragon' },
 		{ nom: 'vallee',     alt: 'Vallée brumeuse au soleil, rivière et forêts' },
 		{ nom: 'savane',     alt: 'Rivière de savane au coucher du soleil' },
 		{ nom: 'plage',      alt: 'Plage de sable blanc et arbres de savane' },
@@ -137,41 +138,78 @@
 		minuteur = setTimeout(() => (copie = null), 2500);
 	}
 
-	let dialogue;
+	let vignettes, dialogue, scene, bande;
 	let ouverte = $state(-1);
+	let dejaOuverte = $state(false); // les grandes images ne se chargent qu'à la première ouverture
+	let taille = '';
+
+	const mesure = () => `${bande.clientWidth}x${bande.clientHeight}`;
+
+	// La bande défile en largeur, ou en hauteur sur un téléphone tenu droit : l'autre axe reste à 0.
+	function aller(i, behavior = 'instant') {
+		ouverte = i;
+		bande.scrollTo({ left: i * bande.clientWidth, top: i * bande.clientHeight, behavior });
+	}
 
 	function ouvrir(i) {
-		ouverte = i;
 		dialogue.showModal();
+		// au doigt : vrai plein écran, sans les barres du navigateur (refusé sur iPhone, la visionneuse suffit)
+		if (matchMedia('(pointer: coarse)').matches) scene.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+		dejaOuverte = true;
+		taille = mesure();
+		aller(i);
+	}
+
+	function fermee() {
+		// on retrouve dans la page la photo qu'on regardait
+		vignettes.children[ouverte]?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+		ouverte = -1;
+		if (document.fullscreenElement) document.exitFullscreen();
 	}
 
 	function changer(pas) {
-		ouverte = (ouverte + pas + galerie.length) % galerie.length;
+		const i = (ouverte + pas + galerie.length) % galerie.length;
+		aller(i, Math.abs(i - ouverte) === 1 ? 'smooth' : 'instant');
+	}
+
+	function suivre() {
+		if (ouverte < 0 || mesure() !== taille) return; // téléphone qui tourne : `recaler` s'en charge
+		const i = Math.round(Math.max(bande.scrollLeft / bande.clientWidth, bande.scrollTop / bande.clientHeight));
+		if (i !== ouverte) ouverte = i;
+	}
+
+	function recaler(noeud) {
+		const observateur = new ResizeObserver(() => {
+			if (ouverte < 0 || mesure() === taille) return;
+			taille = mesure();
+			aller(ouverte);
+		});
+		observateur.observe(noeud);
+		return { destroy: () => observateur.disconnect() };
 	}
 
 	function touche(e) {
-		if (e.key === 'ArrowRight') changer(1);
-		if (e.key === 'ArrowLeft') changer(-1);
+		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+		e.preventDefault();
+		changer(e.key === 'ArrowRight' ? 1 : -1);
 	}
 </script>
 
 <svelte:head>
-	<link rel="preload" as="image" href="/images/hero-2400.webp"
-		imagesrcset="/images/hero-1200.webp 1200w, /images/hero-2400.webp 2400w" imagesizes="100vw" />
+	<link rel="preload" as="image" type="image/avif" media="(max-aspect-ratio: 3/5)" href="/images/hero-portrait.avif" />
+	<link rel="preload" as="image" type="image/avif" media="not all and (max-aspect-ratio: 3/5)" href="/images/hero-2400.avif"
+		imagesrcset="/images/hero-2400.avif 2400w, /images/hero-3440.avif 3440w" imagesizes="max(100vw, 239vh)" />
 </svelte:head>
 
 
 <!-- ─── Premier écran : celui d'avant la refonte du 2026-12-09, remis à sa demande le 2026-12-10 ─── -->
 <section class="hero">
 	<div class="hero-bg" aria-hidden="true">
-		<img
-			src="/images/hero-2400.webp"
-			srcset="/images/hero-1200.webp 1200w, /images/hero-2400.webp 2400w"
-			sizes="100vw"
-			alt=""
-			class="hero-bg-img"
-			fetchpriority="high"
-		/>
+		<picture>
+			<source type="image/avif" media="(max-aspect-ratio: 3/5)" srcset="/images/hero-portrait.avif" />
+			<source type="image/avif" srcset="/images/hero-2400.avif 2400w, /images/hero-3440.avif 3440w" sizes="max(100vw, 239vh)" />
+			<img src="/images/hero-2400.webp" alt="" class="hero-bg-img" fetchpriority="high" />
+		</picture>
 		<div class="hero-bg-gradient"></div>
 	</div>
 
@@ -214,18 +252,18 @@
 <!-- ─── Captures en jeu ─── -->
 <section class="galerie" aria-labelledby="titre-galerie">
 	<h2 id="titre-galerie" class="sr-only">Captures en jeu</h2>
-	<ul>
+	<ul bind:this={vignettes}>
 		{#each galerie as g, i}
 			<li class:grande={i === 0}>
 				<button onclick={() => ouvrir(i)} aria-label="Agrandir : {g.alt}">
-					<img
-						src="/images/galerie/{g.nom}-1200.webp"
-						srcset="/images/galerie/{g.nom}-1200.webp 1200w, /images/galerie/{g.nom}.webp 2000w{g.max ? `, /images/galerie/${g.nom}-${g.max}.webp ${g.max}w` : ''}"
-						sizes={i === 0 ? '100vw' : '(max-width: 700px) 100vw, 50vw'}
-						width="1200" height="502"
-						alt={g.alt}
-						loading="lazy"
-					/>
+					<picture>
+						<source
+							type="image/avif"
+							srcset="/images/galerie/{g.nom}-1440.avif 1440w, /images/galerie/{g.nom}-3440.avif 3440w"
+							sizes={i === 0 ? '(max-width: 700px) 100vw, min(100vw, 1040px)' : '(max-width: 700px) 100vw, min(50vw, 520px)'}
+						/>
+						<img src="/images/galerie/{g.nom}.webp" width="1440" height="603" alt={g.alt} loading="lazy" />
+					</picture>
 				</button>
 			</li>
 		{/each}
@@ -236,24 +274,36 @@
 	bind:this={dialogue}
 	class="visionneuse"
 	aria-label="Capture en grand"
-	onclose={() => (ouverte = -1)}
-	onclick={(e) => e.target === dialogue && dialogue.close()}
+	onclose={fermee}
+	onclick={(e) => !e.target.closest('img, button') && dialogue.close()}
 	onkeydown={touche}
 >
-	{#if ouverte >= 0}
-		{@const g = galerie[ouverte]}
-		<img src="/images/galerie/{g.nom}{g.max ? `-${g.max}` : ''}.webp" alt={galerie[ouverte].alt} />
-		<p class="legende">{galerie[ouverte].alt} <span>{ouverte + 1} / {galerie.length}</span></p>
-	{/if}
-	<button class="nav precedente" onclick={() => changer(-1)} aria-label="Capture précédente">
-		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-	</button>
-	<button class="nav suivante" onclick={() => changer(1)} aria-label="Capture suivante">
-		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-	</button>
-	<button class="fermer" onclick={() => dialogue.close()} aria-label="Fermer">
-		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-	</button>
+	<div class="scene" bind:this={scene} onfullscreenchange={() => !document.fullscreenElement && dialogue.close()}>
+		<ul class="bande" bind:this={bande} onscroll={suivre} use:recaler>
+			{#each galerie as g}
+				<li>
+					{#if dejaOuverte}
+						<picture>
+							<source type="image/avif" srcset="/images/galerie/{g.nom}-3440.avif" />
+							<img src="/images/galerie/{g.nom}.webp" alt={g.alt} loading="lazy" style:background-image="url(/images/galerie/{g.nom}-1440.avif)" />
+						</picture>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+		{#if ouverte >= 0}
+			<p class="legende">{galerie[ouverte].alt} <span>{ouverte + 1} / {galerie.length}</span></p>
+		{/if}
+		<button class="nav precedente" onclick={() => changer(-1)} aria-label="Capture précédente">
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</button>
+		<button class="nav suivante" onclick={() => changer(1)} aria-label="Capture suivante">
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</button>
+		<button class="fermer" onclick={() => dialogue.close()} aria-label="Fermer">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+		</button>
+	</div>
 </dialog>
 
 
@@ -582,67 +632,99 @@
 	list-style: none;
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
-	gap: 4px;
-	/* 3440 px = la définition de la grande image : ne pas l'étirer */
-	max-width: 3440px;
+	gap: 10px;
+	width: min(100%, var(--largeur)); /* même colonne que le reste de la page */
+	padding: 0 var(--marge);
 	margin-inline: auto;
 }
 
 .galerie .grande { grid-column: 1 / -1; }
+
+.galerie li { scroll-margin: 5rem 0 1rem; }
 
 .galerie button {
 	display: block;
 	width: 100%;
 	cursor: zoom-in;
 	background: var(--sous-bois);
+	border-radius: 10px;
+	overflow: hidden;
 }
 
 .galerie img {
+	display: block;
 	width: 100%;
 	height: auto;
-	aspect-ratio: 1200 / 502;
-	object-fit: cover;
 }
 
 .galerie button:hover img { filter: brightness(1.08); }
-
-.galerie button:focus-visible {
-	outline-offset: -4px;
-	border-radius: 0;
-}
 
 /* ─── Visionneuse ─── */
 .visionneuse {
 	width: 100vw;
 	height: 100vh;
+	height: 100dvh;
 	max-width: none;
 	max-height: none;
 	border: none;
-	padding: 3.5rem 4.5rem 4rem;
+	padding: 0;
+	overflow: hidden;
 	background: transparent;
 	color: var(--sable);
 }
 
-.visionneuse[open] {
+.visionneuse::backdrop {
+	background: rgb(9, 14, 12);
+}
+
+.scene {
+	width: 100%;
+	height: 100%;
+	background: rgb(9, 14, 12);
+}
+
+.bande {
+	list-style: none;
+	display: flex;
+	width: 100%;
+	height: 100%;
+	overflow: auto hidden;
+	scroll-snap-type: x mandatory;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+}
+
+.bande::-webkit-scrollbar { display: none; }
+
+.bande li {
+	position: relative;
+	flex: 0 0 100%;
+	width: 100%;
+	height: 100%;
+	padding: 3rem 0;
 	display: grid;
 	place-items: center;
+	overflow: hidden;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
 }
 
-.visionneuse::backdrop {
-	background: rgba(9, 14, 12, 0.95);
-}
+/* toute la place, sans jamais dépasser la définition de la capture ; la version de la page attend dessous */
+.bande picture { display: contents; }
+.bande source { display: none; } /* sinon il compte comme une ligne et décale l’image */
 
-.visionneuse img {
-	max-width: 100%;
-	max-height: calc(100vh - 8rem);
-	object-fit: contain;
+.bande img {
+	aspect-ratio: 3440 / 1440;
+	width: min(100vw, (100dvh - 6rem) * 3440 / 1440, 3440px);
+	height: auto;
+	background-size: 100% 100%;
 }
 
 .legende {
-	position: fixed;
+	position: absolute;
 	left: 0;
 	right: 0;
-	bottom: 1.25rem;
+	bottom: 0.75rem;
 	text-align: center;
 	font-size: 0.9375rem;
 	color: var(--sable-2);
@@ -651,7 +733,7 @@
 .legende span { margin-left: 0.75rem; }
 
 .visionneuse button {
-	position: fixed;
+	position: absolute;
 	width: 48px;
 	height: 48px;
 	display: grid;
@@ -666,6 +748,36 @@
 .fermer { top: 1rem; right: 1rem; }
 .precedente { left: 1rem; top: 50%; translate: 0 -50%; }
 .suivante { right: 1rem; top: 50%; translate: 0 -50%; }
+
+/* Au doigt : on balaie, l'image prend tout l'écran */
+@media (pointer: coarse) {
+	.visionneuse .nav, .legende { display: none; }
+
+	.bande li { padding: 0; }
+
+	.bande img { width: min(100vw, 100dvh * 3440 / 1440); }
+
+	.fermer { opacity: 0.75; }
+}
+
+/* Téléphone tenu droit : le paysage est couché pour remplir l'écran, il suffit de tourner le téléphone.
+   La bande défile alors en hauteur, ce qui est le même geste une fois le téléphone tourné. */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 700px) {
+	.bande {
+		flex-direction: column;
+		overflow: hidden auto;
+		scroll-snap-type: y mandatory;
+	}
+
+	.bande img {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: min(100dvh, 100vw * 3440 / 1440);
+		max-width: none;
+		transform: translate(-50%, -50%) rotate(90deg);
+	}
+}
 
 /* ─── Rejoindre ─── */
 .rejoindre {
@@ -996,7 +1108,9 @@ h4 {
 
 	.texte { max-width: none; }
 
-	.galerie ul { grid-template-columns: 1fr; }
+	.galerie ul { grid-template-columns: 1fr; padding: 0; gap: 4px; }
+
+	.galerie button { border-radius: 0; }
 
 	.etape {
 		grid-template-columns: 2.75rem 1fr;
@@ -1022,9 +1136,5 @@ h4 {
 	.instances { gap: 1.25rem; }
 
 	.instance { grid-row: auto; grid-template-rows: none; }
-
-	.visionneuse { padding: 4rem 0.75rem 5rem; }
-
-	.precedente, .suivante { top: auto; bottom: 3.5rem; translate: none; }
 }
 </style>
